@@ -1,0 +1,9 @@
+# macOS 桌面服务写入的文件
+.DS_Store
+
+# Tensorclay 工作目录
+.zmsh_ai/
+
+# 临时文件
+*.tmp
+*.swp
