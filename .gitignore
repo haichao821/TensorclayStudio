@@ -8,7 +8,6 @@
 *.tmp
 *.swp
 
-# 发版产物：二进制不入库，走 Release 附件
+# 发版产物暂存区：按 dist/<版本>/ 归置，二进制不入库，随 Release 附件发布
 /dist/
 /dist-test/
-/0.1.0/
