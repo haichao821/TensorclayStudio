@@ -2,7 +2,7 @@
 
 土的本构模型计算程序。在程序里建一个三轴工程，指定土体、本构模型与参数、加载路径，算出单元试验的应力应变响应；导入室内三轴试验数据，把试验曲线与计算曲线绘在同一组图上比较；图件导出为 SVG 与 PDF，计算结果另存为 Paraview 帧集。
 
-可执行文件不在仓库里，在 [Releases 页](https://github.com/haichao821/TenclayStudio/releases)选择对应平台，下载对应的包名，解压后即可使用。
+可执行文件不在仓库里，在 [Releases 页](https://github.com/haichao821/TensorclayStudio/releases) 下载对应平台的包，解压后即可使用。
 
 官方网站 <https://www.tensorclay.com>。安装包与源码内的产品名是 Tenclay，官网与文档写作 TensorClay，指同一产品。
 
