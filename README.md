@@ -2,11 +2,11 @@
 
 土的本构模型计算程序。在程序里建一个三轴工程，指定土体、本构模型与参数、加载路径，算出单元试验的应力应变响应；导入室内三轴试验数据，把试验曲线与计算曲线绘在同一组图上比较；图件导出为 SVG 与 PDF，计算结果另存为 Paraview 帧集。
 
-可执行文件不在仓库里，在 [Releases 页](https://github.com/haichao821/TensorclayStudio/releases) 下载对应平台的包，解压后即可使用。
+可执行文件在仓库的 `release/<版本>/` 目录内，按平台取一个包，解压后即可使用。
 
 官方网站 <https://www.tensorclay.com>。安装包与源码内的产品名是 Tenclay，官网与文档写作 TensorClay，指同一产品。
 
-自 2026-12 起，可执行文件将通过 GitHub Releases 分发，不进入 git 历史。仓库内保留算例，以及 2026-12 之前四版的产物，作为历史存档。0.1.0 是首个桌面版，此前四版为终端界面。源码不公开。
+可执行文件随仓库分发：一个版本一个 `release/<版本>/` 目录，内含各平台包、`SHA256SUMS` 与 `release.json`。算例在 `examples/`；2026-12 之前四版的产物在 `legacy/` 作历史存档。0.1.0 是首个桌面版，此前四版为终端界面。源码不公开。
 
 ## 在程序里做什么
 
@@ -26,7 +26,7 @@
 | 本构模型 | 临界状态、UH 系列、广义塑性、亚塑性、下加载面、非饱和、THM 耦合等类，另有用户子程序模型 |
 | 加载路径 | 三轴、$K_0$、定 $p$、定 $q$、非饱和、双轴、单剪、等向压缩、一般应变控制 |
 | 平台 | macOS arm64/amd64、Linux amd64/arm64、Windows amd64 |
-| 获取 | 可执行文件见 Releases；算例与历史产物在仓库内 |
+| 获取 | 可执行文件在 `release/<版本>/`；算例与历史产物在仓库内 |
 
 版权所有：lihaichao，中国民航大学交通科学与工程学院。
 
@@ -36,12 +36,13 @@
 examples/           跨版本共用的算例（现用）
 docs/               图片、PDF、说明（现用）
 tools/              维护脚本（现用）
+release/            各版本可执行文件与校验清单（现用）
 legacy/bin/         2026-12 之前四版的可执行文件（冻存）
 legacy/archives/    那四版发版时的原始 zip（冻存）
 legacy/cases/       那四版随包发的算例与项目文件（冻存）
 ```
 
-`legacy/` 下的三个目录是历史存档，只读，不写入任何新版本；顶层三个目录还在更新。可执行文件不在仓库里，在 Releases 页。
+`legacy/` 下的三个目录是历史存档，只读，不写入任何新版本；`examples/`、`docs/`、`tools/`、`release/` 还在更新。可执行文件在 `release/<版本>/`。
 
 ## 界面
 
@@ -127,23 +128,25 @@ legacy/cases/       那四版随包发的算例与项目文件（冻存）
 
 ## 获取与发版方式
 
-可执行文件走 Release 附件，不进 git。附件单文件上限为 2 GB，下载时无需 clone 整个仓库；一版五平台包合计 66 MB，进 git 历史后即无法删除。
+可执行文件随仓库分发，放在 `release/<版本>/` 内：各平台压缩包、`SHA256SUMS`、`release.json`，macOS 另有 `Tenclay.app` 与 dmg。在网页上点开目录取单个文件即可，无需 clone。
+
+体积代价写在明处：一版五平台包合计 66 MB，进入 git 历史后无法删除，克隆与拉取都要带上它。2026-12 之前用 Release 附件分发、不进 git，是为此；现行做法改为入库。
 
 算例留在 git 里。算例是文本与数据（`.triax`、`.sdb`、`.inp`）加渲染产物（PDF、SVG），一版几十 MB 量级；留在仓库里能检索、能 diff、能被直接引用。
 
-tag 与版本号同名：0.1.0 起的版本号即 tag（`0.1.0`），附件的包名 `Tenclay-<版本>-<平台>-<架构>.<后缀>` 也由它派生。历史四版使用 `R<年>M<月>` 格式且未打 tag，不作为今后的命名规则。
+tag 与版本号同名：0.1.0 起的版本号即 tag（`0.1.0`），包的命名 `Tenclay-<版本>-<平台>-<架构>.<后缀>` 也由它派生。历史四版使用 `R<年>M<月>` 格式且未打 tag，不作为今后的命名规则。
 
 ## 版本索引
 
 | 版本 | 发布日期 | 程序位置 | 算例位置 | 说明 |
 | --- | --- | --- | --- | --- |
-| 0.1.0 | 2026-12-05 | Releases 页（五平台） | — | 首个桌面版：原生窗口取代终端界面 |
+| 0.1.0 | 2026-12-05 | `release/0.1.0/` | — | 首个桌面版：原生窗口取代终端界面 |
 | R2026M07（stable） | 2026-07-18 | `legacy/bin/R2026M07/` | `legacy/cases/R2026M07/` | TensorClay 终端界面时代最后一版 |
 | R2026V07S01 | 2026-07-06 | `legacy/bin/R2026V07S01/` | `legacy/cases/R2026V07S01/` | 原版更新说明未随仓库保存 |
 | R2026V05S02 | 2026-05-25 | `legacy/bin/R2026V05S02/` | `legacy/cases/R2026V05S02/` | 引入 Gnuplot 专业绘图模式 |
 | R2026V05 | 2026-05-11 | `legacy/bin/R2026V05/` | `legacy/cases/R2026V05/` | 最初归档的一版 |
 
-上列四版属 TensorClay 产品线，产物结构与 0.1.0 不同：项目文件为 `.json`，界面在终端内。它们的可执行文件已在 git 历史里，作为历史存档保留，不重复上传到 Release。0.1.0 起不再在仓库内为可执行文件留位置。
+上列四版属 TensorClay 产品线，产物结构与 0.1.0 不同：项目文件为 `.json`，界面在终端内。它们的可执行文件已在 git 历史里，作为历史存档保留。0.1.0 起的产物放 `release/<版本>/`。
 
 M07 的 beta 版（2026-07-14）目录副本已删除，压缩包保留在 `legacy/archives/Tensorclay-R2026M07_beta-0714.zip`，核对方式见 CHANGELOG 的「2026-12 仓库整理」。各版改动见 [CHANGELOG.md](CHANGELOG.md)。
 
@@ -155,19 +158,19 @@ M07 的 beta 版（2026-07-14）目录副本已删除，压缩包保留在 `lega
 shasum -a 256 -c SHA256SUMS
 ```
 
-0.1.0 及以后的版本，摘要随附件发布：下载全部附件与 `SHA256SUMS` 到同一目录，并在该目录执行 `shasum -a 256 -c SHA256SUMS`（macOS/Linux）或 `certutil -hashfile <文件名> SHA256`（Windows 逐个比对）。
+`release/<版本>/SHA256SUMS` 覆盖该版本目录内的平台包与载件。进入该目录执行 `shasum -a 256 -c SHA256SUMS`（macOS/Linux）；Windows 用 `certutil -hashfile <文件名> SHA256` 逐个比对。
 
 各版 `legacy/cases/<版本>/CHECKSUM_v1.1.0.txt` 是发版时生成的构建清单，其内路径写作 `build/Tensorclay-cli.exe` 与 `build/Tensorclay-cli-mac`，即构建机上的路径，与本仓库的文件名不同，核对时按哈希值比对，不能直接交给 `shasum -c`。八份历史可执行文件的哈希与各自版本的清单逐条相符。清单内 `Version` 字段五份均写作 v1.1.0，只有 `Date` 不同；产品版本号以目录名标识为准。
 
 ## 新增版本时
 
-1. 出产物：`./build.sh --version <版本>`。输出在构建目录（`dist/<版本>/`，不入库）：各平台压缩包、`SHA256SUMS`、`release.json`，macOS 另有 `.app` 与 dmg。
+1. 出产物：`./build.sh --version <版本>`，产物落在构建目录 `dist/<版本>/`：各平台压缩包、`SHA256SUMS`、`release.json`，macOS 另有 `.app` 与 dmg。`dist/` 不入库。
 2. 核产物：在该目录内运行 `shasum -a 256 -c SHA256SUMS`，并确认 `release.json` 的 `artifacts` 与目录内文件逐条对应。有未产出的目标（例如 dmg）要作为缺陷记入 CHANGELOG。
-3. 打 tag，与版本号同字：`git tag <版本>`，`git push origin <版本>`。
-4. 建 Release，标题写 `Tenclay <版本>`，附件上传各平台压缩包、`SHA256SUMS`、`release.json`。`.app` 是 Darwin 包的展开形态，需要时一并附上。
-5. 值得长期保留的算例放入 `examples/<对象名>/`，每个目录补一份 `README.md`。只属于这一版的随包内容放在 Release 附件中，不进仓库，也不为每版新建一个目录。
+3. 把该目录整体拷到 `release/<版本>/`，删掉 `.DS_Store` 与上传残留，提交入库。
+4. 打 tag，与版本号同字：`git tag <版本>`，`git push origin <版本>`。
+5. 值得长期保留的算例放入 `examples/<对象名>/`，每个目录补一份 `README.md`。
 6. 在 `CHANGELOG.md` 顶部补一节，说明改动、产物缺陷与构建时间。
-7. 版本索引表加一行，程序位置写该版本的 Release 链接。仓库根目录的 `SHA256SUMS` 不动。
+7. 版本索引表加一行，程序位置写 `release/<版本>/`。仓库根目录 `SHA256SUMS` 不动。
 
 ## 文档
 

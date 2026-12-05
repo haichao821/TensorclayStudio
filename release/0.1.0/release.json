@@ -1,0 +1,68 @@
+{
+  "schema": "tensorclay.release/1",
+  "app": "Tenclay",
+  "version": "0.1.0",
+  "go_version": "go1.26.0",
+  "builder": "darwin/arm64",
+  "built_at": "2026-12-05T14:06:01+08:00",
+  "targets": [
+    "darwin/amd64",
+    "darwin/arm64",
+    "linux/amd64",
+    "linux/arm64",
+    "windows/amd64"
+  ],
+  "artifacts": [
+    {
+      "name": "Tenclay-0.1.0-darwin-amd64.zip",
+      "kind": "zip",
+      "target": "darwin/amd64",
+      "size": 14144248,
+      "sha256": "615aa39510e9c6f6fd7d6fc87ba919390616fb05e2fa65fff0df06b5edb9671e"
+    },
+    {
+      "name": "Tenclay-0.1.0-darwin-arm64.zip",
+      "kind": "zip",
+      "target": "darwin/arm64",
+      "size": 12981890,
+      "sha256": "c26a1368c0a5ddd6c66ad2b732ec8a6bd40f2ee8d85edf524d590352fdc315b9"
+    },
+    {
+      "name": "Tenclay-0.1.0-linux-amd64.tar.gz",
+      "kind": "tar.gz",
+      "target": "linux/amd64",
+      "size": 13383614,
+      "sha256": "4c5b40c5ba7fe4477bcba21cab487307fd55ccc0998fee56503cf0c5e08e1ecc"
+    },
+    {
+      "name": "Tenclay-0.1.0-linux-arm64.tar.gz",
+      "kind": "tar.gz",
+      "target": "linux/arm64",
+      "size": 12076484,
+      "sha256": "b7e5852c7bd352a9cae107e5ce235b80a5a98c4c2fd088b28400921a6ff7fabc"
+    },
+    {
+      "name": "Tenclay-0.1.0-windows-amd64.zip",
+      "kind": "zip",
+      "target": "windows/amd64",
+      "size": 14911382,
+      "sha256": "7c7cdeef067f009383d0c76060b57b442035bc6dbc1aa26f6491d5505fb504c3"
+    },
+    {
+      "name": "Tenclay.app",
+      "kind": "app",
+      "target": "darwin/amd64",
+      "size": 0
+    },
+    {
+      "name": "Tenclay.app",
+      "kind": "app",
+      "target": "darwin/arm64",
+      "size": 0
+    }
+  ],
+  "notes": [
+    "darwin/amd64：.dmg 未产出（HFS+ 建空白镜像失败: hdiutil create -size 65m -fs HFS+ -volname Tenclay 0.1.0 /var/folders/v7/k6sc35xs4l1fxnn8krr4y23h0000gn/T/tenclay-dmg-4056309144/base.dmg: exit status 1\nhdiutil: WARNING: 'hdiutil create -size -volname ...' is deprecated. Please use 'diskutil image create from/blank -size --volumeName ...' instead.\nhdiutil: create failed - 操作不被允许）",
+    "darwin/arm64：.dmg 未产出（HFS+ 建空白镜像失败: hdiutil create -size 63m -fs HFS+ -volname Tenclay 0.1.0 /var/folders/v7/k6sc35xs4l1fxnn8krr4y23h0000gn/T/tenclay-dmg-330614516/base.dmg: exit status 1\nhdiutil: WARNING: 'hdiutil create -size -volname ...' is deprecated. Please use 'diskutil image create from/blank -size --volumeName ...' instead.\nhdiutil: create failed - 操作不被允许）"
+  ]
+}
