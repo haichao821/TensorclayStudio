@@ -8,6 +8,7 @@
 *.tmp
 *.swp
 
-# 发版产物暂存区：按 dist/<版本>/ 归置，二进制不入库，随 Release 附件发布
+# 构建输出与测试产物（不是仓库结构）
+/build/
 /dist/
 /dist-test/
