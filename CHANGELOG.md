@@ -1,6 +1,24 @@
 # 版本更新说明
 
-按发布时间倒序。日期取各版 `CHECKSUM_v1.1.0.txt` 内的构建日期。
+按发布时间倒序。0.1.0 起的版本号即 git tag；此前的四版以 `R<年>M<月>` 标识，日期取各版 `CHECKSUM_v1.1.0.txt` 内的构建日期。
+
+## 0.1.0（桌面版首发，2026-12-05）
+
+产物：五平台压缩包与 `.app`，作为 Release 附件发布，不进仓库。构建时间 2026-12-05 14:06（+08:00），构建机 darwin/arm64，Go 1.26.0。
+
+| 目标 | 附件 |
+| --- | --- |
+| darwin/amd64 | `Tenclay-0.1.0-darwin-amd64.zip` |
+| darwin/arm64 | `Tenclay-0.1.0-darwin-arm64.zip` |
+| linux/amd64 | `Tenclay-0.1.0-linux-amd64.tar.gz` |
+| linux/arm64 | `Tenclay-0.1.0-linux-arm64.tar.gz` |
+| windows/amd64 | `Tenclay-0.1.0-windows-amd64.zip` |
+
+界面：从终端界面改为原生窗口承载本地网页界面。此后所有发布采用该形态，终端界面不再维护。
+
+产物缺陷：两个 darwin 目标的 `.dmg` 未产出。构建记录为 `hdiutil create -size 65m -fs HFS+ -volname Tenclay 0.1.0 …` 建空白镜像失败，`hdiutil` 同时提示该写法已废弃，应改用 `diskutil image create from/blank`；报错为「操作不被允许」。macOS 用户此版只能取 zip 包或 `.app`。
+
+清单：五份包的 SHA-256 见附件 `SHA256SUMS`，与 `release.json` 的 `artifacts` 逐条相符。
 
 ## R2026M07（稳定版，2026-07-18）
 

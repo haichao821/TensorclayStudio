@@ -7,3 +7,8 @@
 # 临时文件
 *.tmp
 *.swp
+
+# 发版产物：二进制不入库，走 Release 附件
+/dist/
+/dist-test/
+/0.1.0/
