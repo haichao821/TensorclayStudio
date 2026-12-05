@@ -1,81 +1,158 @@
-# Tensorclay
+# Tenclay
 
-土的本构理论研究所用的土体单元试验计算程序。以三轴压缩试验为对象，按指定的本构模型与参数计算排水与不排水条件下的应力一应变响应，并把计算结果与室内试验数据绘入同一组图作比较。
+三轴单元试验的数值试验台。给定本构模型与参数、给定加载路径，算出应力应变响应，把计算结果与室内试验数据绘入同一组图，并输出可重复的矢量图件与后处理数据。
+
+官方网站 <https://www.tensorclay.com>。安装包与源码内的产品名是 Tenclay，官网与文档沿用的品牌写作 TensorClay，两者指同一产品。
+
+可执行文件自 2026-12 起通过 [GitHub Releases](https://github.com/haichao821/TensorclayStudio/releases) 分发，不再进 git 历史；仓库内保留案例，以及 2026-12 之前四版的产物作历史存档。源码不公开。
 
 | 项 | 内容 |
 | --- | --- |
-| 计算对象 | 土体单元试验。随包示例覆盖等围压排水、等围压不排水与等 $p$ 排水（试验、计算与出图） |
-| 输入 | 三轴试验数据（`.sdb`）与项目文件（`.json`，含本构模型、参数与绘图设置） |
-| 输出 | 应力、应变、剪胀三组子图；导出数据（`.txt`）、Gnuplot 脚本（`.plt`）与其渲染产物（`.pdf`/`.svg`/`.tif`）、Prism 工程（`.pzfx`） |
-| 平台 | macOS arm64、Windows x86-64；程序在终端内运行 |
-| 获取 | 官方网站 <https://www.tensorclay.com>；本仓库归档各版产物 |
+| 定位 | 本构模型的标定、应力路径验证与图件生产 |
+| 本构模型 | 内建登记 50 个条目，界面分 14 栏 |
+| 加载路径 | 19 个路径实现 |
+| 工程与数据 | 工程 `.triax`；试验数据 `.sdb`；输入卡 `.inp` |
+| 输出 | 矢量图 SVG 与 PDF；Paraview 帧集；计算报告网页 |
+| 平台 | macOS arm64（原生窗口）、Windows x86-64 |
+| 获取 | 可执行文件见 Releases；案例与历史产物在仓库内；官网页 <https://www.tensorclay.com> |
 
 版权所有：lihaichao，中国民航大学交通科学与工程学院。
 
 ## 界面
 
-本构模型参数与绘图模式均在程序界面内配置，不经命令行参数。
+原生窗口承载本地网页界面。下图是归档版本（TensorClay）的配置界面，当前版本的截图随首个 Tenclay 版本补入。
 
 ![本构模型参数配置界面](docs/TensorClay-本构模型参数配置界面.png)
 
 ![专业绘图模式配置界面](docs/TensorClay-专业绘图模式配置界面.png)
 
-## 一次计算的产物
+## 单元试验为什么值得单独做一个程序
 
-以 `releases/R2026M07/` 为例，一个项目目录内的文件构成如下：
+本构模型的错靠什么发现，决定这个程序的形状。
 
-```text
-Tensorclay2026-三轴试验数据测试文档-基础功能/
-  C5_G01.sdb … C5_G03.sdb                试验数据
-  Tensorclay-R2026M07-版本测试文件.json    项目文件
-  Subplot_plot_stress_Export/
-    Data_Ctx100_Idx1_….txt              试验数据导出
-    Data_Ctx101_Idx1_Sim_….txt          模型计算结果
-    workspace_plot_stress_render.plt     Gnuplot 脚本
-    workspace_plot_stress_render.pdf     渲染产物
-    Prism_Project_….pzfx                 Prism 工程
-```
+边值问题的解把模型的错与边界条件、网格、求解设置的错混在一起。要在可控条件下判断一个模型能不能用，必须回到单元试验这一层：应力路径是指定的，边界条件是均一的，唯一的不确定项是模型与参数。多数本构论文的验证停在这一层，原因就在这里。
 
-`Idx1`—`Idx3` 对应 σ₃ = 50、100、200 kPa 三档围压（依文件名中的 `sigc-50/100/200 kPa` 标注）。`Subplot_plot_stress_Export`、`Subplot_plot_strain_Export`、`Subplot_plot_dilation_Export` 分别出应力、应变与剪胀图。
+一条三轴曲线不足以约束一个模型。参数退化与实现错误可以给出同样好看的应力应变曲线，区别出现在别的路径上：定 $p$ 的体变、$K_0$ 的侧压力系数、单剪的剪胀、非饱和土的吸力变化、循环荷载的滞回。路径越多、越接近真实工况，参数的辨识与实现的正确性才越能被分开。
 
-同版另含 `Tensorclay2026-不同应力路径的土单元试验测试结果0715_OC黏土/`，为等围压排水、等围压不排水与等 $p$ 排水三条路径的模拟结果与报告。
+结论要能被别人重算。这一条要求输入可文本化（工程与输入卡都是文本）、图件是矢量且版式可复现、算例能独立交付。三者缺一，工具就只能在自己的机器上出结论。程序按这三条长出来：模型族要宽，路径要多，积分按模型类型分流，出图与后处理不依赖外部工具。
+
+## 本构模型
+
+内建登记 50 个条目，界面按 14 栏组织：
+
+| 栏 | 前缀 | 栏 | 前缀 |
+| --- | --- | --- | --- |
+| Critical State Models (Cam-Clay) | CSM | Non-orthogonal Elastoplasticity Models | NOEP |
+| UH Series Models (Clay & Sand) | UH | Non-orthogonal Generalized Plasticity Models | NOGP |
+| Simsand Series Models (Sand) | SIM | Generalized Plasticity Models | GPM |
+| CASM Series Models (Unified) | CASM | Structured & Cemented Soils | STR |
+| Bounding Surface Models | BSM | Unsaturated Soil Mechanics | UNS |
+| Subloading Surface Models | SSM | THM Coupled Models | THM |
+| Hypoplasticity Models | HYPO | User Subroutine Models | USR |
+
+按来源族分布（计数取自模型注册表）：
+
+| 族 | 条目 | 说明 |
+| --- | --- | --- |
+| 经典临界状态 | 5 | 原始剑桥、修正剑桥、MCC-$p_0$、CASM、ExCASM（Li 2024） |
+| UH 系列（黏土与砂） | 3 | UH-Clay（Yao 2012）、CSUH（Yao 2019）、UH-Sand（Li 2025） |
+| 分数阶与非正交广义塑性 | 7 | FSH 黏土与砂、NOGP-$\beta$、FSGP 砂与混合土、NSGP 边界面、FNGP 破碎砂 |
+| 下加载面与张锋/Hashiguchi 系列 | 5 | 剑桥下加载与超加载、修正剑桥下加载、Hashiguchi-CC、胶结下加载面 |
+| 广义塑性与粗粒土 | 3 | Pastor–Zienkiewicz 砂（1987）、粗粒土（Guo 2018、2025） |
+| 结构性与特殊土 | 5 | MICP 加固砂（Xiao 2022）、CCS 黏土（Li 2025）、Simsand、SANISAND-MD2004、HASP 黏土（Jockovic 2017） |
+| 亚塑性 | 11 | Màsin 黏土五个变体（各向异性、结构性、显式、软化、低角度）、Huang 2006、Softclay、von Wolffersdorff 砂与软化版、Màsin 砂 |
+| 改良土 | 1 | UH-Clay-Cemented（Sun 2018） |
+| ZSOIL25 LTYPE2 约定 | 9 | 原剑桥、剑桥下加载、修正剑桥下加载、超加载、tij 下加载（Nakai SMP）、tij 岩石、修正剑桥超加载、循环运动硬化超加载、TS 运动硬化超加载 |
+| THM 耦合 | 1 | THM 试验砂 |
+
+模型表受可见性判据约束：标记为 private 的模型需持有相应授权才出现在下拉与参数面板中，隐藏件数可核对而名称不外列。参数表与应力张量规约对 ZSOIL25 LTYPE2 约定那一栏按该约定取值。
+
+## 加载路径
+
+19 个实现：
+
+- 三轴：排水、不排水
+- $K_0$：常规、应力控制、非饱和
+- 定围压：定 $p$、定 $q$、应力方向控制、恒温
+- 非饱和：定吸力、膨胀压力
+- 双轴：排水、不排水
+- 单剪：排水、不排水
+- 等向压缩
+- 一般应变控制（全张量）
+- Bardet 试验数据库路径与 THM 数据库路径
+
+## 求解
+
+步进器按模型类型分流：率型与亚塑性各有子步与动力步，另有内部状态步与 THM 子步；静力与动力加载分开施加。这一层不开一条通用积分器去套所有模型，因为显式率型积分与弹塑性一致性切线对步长与收敛的要求不同，混在一起会把模型的错记到积分器账上。
+
+## 输出
+
+图件。内建矢量出图内核直接写 SVG 与 PDF，版式、字号、线宽由印宽推算，同一输入重跑得同一张图；另可导出 Gnuplot 脚本，供外部渲染或改稿。
+
+后处理。Paraview 帧集（`Simulation_Index.pvd` 与逐帧 VTK），时间轴与 ParaView 自身索引同一份。
+
+报告。计算报告渲染为网页，在窗口内或系统浏览器查看。
+
+## 用户子程序
+
+两种形态：Go 插件（ABI v2）与运行时脚本模型。脚本件并入模型表，落在 User Subroutine Models 一栏，与内建件一样参与参数配置与出图。
+
+## 窗口与单实例
+
+程序是原生窗口承载本地网页界面，不提供命令行子命令，只认 `--version`、`--help`、`--replace` 三个参数。缺省不接管：另一个实例在跑时，新进程把它监听的地址报出来然后退出；显式给 `--replace` 才终止在跑的实例。这一条不是便利性选项——接管按记录里的 pid 投信号，配置目录共用时可能杀到别的程序。
+
+窗口进程没有终端可依附，启动失败时先读启动记录：macOS 上 `~/Library/Application Support/tenclay/launch.log`。
+
+## 数据落点
+
+按下列次序定根，靠前者赢：`TENSORCLAY_APP_DIR`；数据中心注入的家根；`<home>/Documents/TensorStation`；`<home>/Documents/Tenclay`；由可执行文件位置逐级上溯（需通过骨架校验）；`os.UserConfigDir()/tenclay`；末档 `.`。
+
+| 变量 | 作用 |
+| --- | --- |
+| `TENSORCLAY_APP_DIR` | 主目录根，优先级最高 |
+| `TENSORCLAY_DATA_DIR` | 数据目录根 |
+| `TENSORCLAY_DATAMAP_DB` | 数据中心数据库路径 |
+| `TENSORCLAY_TRIAX_DIR` | 三轴工程根 |
+| `TENSORCLAY_DESKTOP_STATE_DIR` | 界面状态目录 |
+| `TENSORCLAY_LOG_LEVEL` | 日志等级 |
+| `TENSORCLAY_NO_BROWSER` | 报告不拉起系统浏览器 |
+
+## 案例
+
+`examples/` 收跨版本共用的算例，约定见 [examples/README.md](examples/README.md)；随某一版分发的算例在该版 `releases/<版本>/` 内，同样自带一份 `README.md`。每个算例说明写四件事：对象与土性来源、模型与参数出处、路径与边界条件、附图的判读口径。
+
+案例是源码不公开时唯一的范本。一个算例目录能独立回答「这组数从哪来、这张图该读什么」，使用者就不必猜。
+
+## 获取与发版方式
+
+可执行文件走 Release 附件，不进 git。理由在体积：一份 macOS 产物 21～29 MB，一份 Windows 产物 23～31 MB，每版进历史就是 50 MB 左右，而 git 删不掉已提交的内容。附件单文件上限 2 GB，下载也不需 clone 整个仓库。
+
+案例留在 git 里。案例是文本与数据（`.triax`、`.sdb`、`.inp`）加渲染产物（PDF、SVG），一版几十 MB 量级；留在仓库里能检索、能 diff、能被直接引用，放附件反而不好找。
+
+版本号与目录名同字：tag 用 `R<年>M<月>`，与 `releases/<版本>/` 目录名一致。历史清单 `CHECKSUM_v1.1.0.txt` 里的 `v1.1.0` 是构建机上的旧串，与 tag 无关，不当版本号用。
 
 ## 版本索引
 
-| 版本 | 清单日期 | 可执行文件 | 其余产物 | 说明 |
+| 版本 | 清单日期 | 可执行文件 | 案例 | 说明 |
 | --- | --- | --- | --- | --- |
-| R2026M07（stable） | 2026-07-18 | `bin/R2026M07/` | `releases/R2026M07/` | 当前稳定版 |
-| R2026V07S01 | 2026-07-06 | `bin/R2026V07S01/` | `releases/R2026V07S01/` | 原版更新说明未随仓库保存 |
-| R2026V05S02 | 2026-05-25 | `bin/R2026V05S02/` | `releases/R2026V05S02/` | 引入 Gnuplot 专业绘图模式 |
-| R2026V05 | 2026-05-11 | `bin/R2026V05/` | `releases/R2026V05/` | 最初归档的一版 |
+| R2026M07（stable） | 2026-07-18 | `bin/R2026M07/`（历史存档） | `releases/R2026M07/` | TensorClay 产品线；当前稳定版 |
+| R2026V07S01 | 2026-07-06 | `bin/R2026V07S01/`（历史存档） | `releases/R2026V07S01/` | 原版更新说明未随仓库保存 |
+| R2026V05S02 | 2026-05-25 | `bin/R2026V05S02/`（历史存档） | `releases/R2026V05S02/` | 引入 Gnuplot 专业绘图模式 |
+| R2026V05 | 2026-05-11 | `bin/R2026V05/`（历史存档） | `releases/R2026V05/` | 最初归档的一版 |
 
-M07 的 beta 版（2026-07-14）目录副本已删除，其压缩包保留在 `archive/Tensorclay-R2026M07_beta-0714.zip`，核对方式见 CHANGELOG 的「2026-12 仓库整理」。各版改动见 [CHANGELOG.md](CHANGELOG.md)。
+上列四版属 TensorClay 产品线，产物结构与当前版本不同：以 `.json` 作项目文件、以终端界面运行。它们的可执行文件已在 git 历史里，作为历史存档保留，不重复上传到 Release。Tenclay 的首个版本发布后在此表续行，可执行文件列写 Release 链接。
 
-## 运行
-
-macOS（Apple Silicon）：
-
-```
-./bin/R2026M07/Tensorclay-R2026M07-macos-arm64
-```
-
-Windows：
-
-```
-bin\R2026M07\Tensorclay-R2026M07-windows-x86_64.exe
-```
-
-程序在终端内运行，浅色终端主题下文字与曲线的对比最好。可执行文件若从压缩包重新解出，先确认执行位（`chmod +x`）；带 macOS 隔离属性标记的文件首次运行需在系统设置中允许。
-
-各版只提供 arm64 的 macOS 产物与 x86-64 的 Windows 产物，没有其他平台或架构的组合。
+M07 的 beta 版（2026-07-14）目录副本已删除，压缩包保留在 `archive/Tensorclay-R2026M07_beta-0714.zip`，核对方式见 CHANGELOG 的「2026-12 仓库整理」。各版改动见 [CHANGELOG.md](CHANGELOG.md)。
 
 ## 校验
 
-仓库根的 `SHA256SUMS` 覆盖 `bin/` 与 `archive/` 共 13 份文件，在仓库根执行：
+仓库根的 `SHA256SUMS` 覆盖 `bin/` 与 `archive/` 共 13 份文件。这批文件自 2026-12 起冻结，清单不再变动。在仓库根执行：
 
 ```
 shasum -a 256 -c SHA256SUMS
 ```
+
+新版本的可执行文件不进 `bin/`，其摘要取自发布产物目录 `dist/<数字版本>/SHA256SUMS`，随 Release 附件一并上传。
 
 各版 `releases/<版本>/CHECKSUM_v1.1.0.txt` 是发版时生成的构建清单，其内路径写作 `build/Tensorclay-cli.exe` 与 `build/Tensorclay-cli-mac`，即构建机上的路径，与本仓库的文件名不同，核对时按哈希值比对，不能直接交给 `shasum -c`。八份可执行文件的哈希与各自版本的清单逐条相符。清单内 `Version` 字段五份均写作 v1.1.0，只有 `Date` 不同；产品版本号以目录名中的 `R<年>M<月>` 标识为准，清单内 v1.1.0 与目录名版本的对应关系未在任何文件中说明。
 
@@ -83,19 +160,30 @@ shasum -a 256 -c SHA256SUMS
 
 | 路径 | 内容 | 约定 |
 | --- | --- | --- |
-| `bin/<版本>/` | 可执行文件，唯一存放处 | 命名 `Tensorclay-<版本>-<平台>-<架构>[.exe]`。平台与架构取 `file(1)` 实测结果：`macos-arm64` 为 Mach-O 64-bit arm64，`windows-x86_64.exe` 为 PE32+ x86-64 |
-| `releases/<版本>/` | 该版随包分发的试验数据与项目文件、Gnuplot 脚本与渲染产物、Prism 工程，以及 `CHECKSUM_v1.1.0.txt` | 目录与文件名保持发版时的原名。项目文件内含数据文件的绝对路径，换机器后需按本机路径调整 |
+| `releases/<版本>/` | 该版随包分发的案例、项目文件、出图脚本与渲染产物，以及 `CHECKSUM` | 目录与文件名保持发版时的原名。项目文件内含数据文件的绝对路径，换机器后需按本机路径调整 |
+| `examples/` | 跨版本共用的算例 | 一个子目录一个算例，自带 `README.md` 说明对象、参数出处与判读口径 |
+| `bin/<版本>/` | 历史存档：2026-12 之前的可执行文件 | 冻结，不再新增。命名 `Tensorclay-<版本>-<平台>-<架构>[.exe]`；平台与架构取 `file(1)` 实测结果，不用后缀推断 |
+| `archive/` | 历史存档：发版时的原始压缩包 | 冻结，只读。包内目录结构即当时的分发形态 |
 | `docs/` | 跨版本共用的说明材料 | 同一文件在多个版本中逐字节相同时只保留一份 |
-| `archive/` | 发版时的原始压缩包 | 只增不改，包内目录结构即当时的分发形态 |
 | `tools/` | 维护脚本 | `reorganize_releases.py` 记录 2026-12 这次目录收敛的全部规则，可作下个版本的整理参照 |
+
+## 收录范围
+
+本仓库收两样东西：案例（项目文件、试验数据、出图脚本与渲染产物），以及 2026-12 之前的历史产物。可执行文件自 2026-12 起不入库，走 Release 附件。
+
+不入库的东西：源码、构建中间产物（`build/`、`dist-test/`）、数据中心库（`data/*.db` 及其 `-shm`/`-wal`）、临时目录、位图与 tif 这类可由上层文件再生的中间产物。
+
+判定看两件：解压后使用者能不能直接打开；这个文件是否只能由源码或构建过程再生。后者不入库。
 
 ## 新增版本时
 
-1. 建 `bin/<版本>/`，放该版两个平台的产物，命名照上表约定，平台与架构用 `file` 确认，不用文件名的后缀推断。
-2. 建 `releases/<版本>/`，放随包数据、项目文件与发版时的 `CHECKSUM_v1.1.0.txt`。
-3. 原始压缩包放进 `archive/`，文件名用 `<产品>-<版本>.zip`。
-4. 在 `CHANGELOG.md` 顶部补该版一节，写明改动与清单日期。
-5. 重算摘要：`shasum -a 256 bin/*/* archive/* | sort -k2 > SHA256SUMS`。
+1. 出产物：`./build.sh --version <版本>`，产物落 `dist/<数字版本>/`（`.app`、dmg、各平台压缩包、`SHA256SUMS`、`release.json`）。
+2. 打 tag，与目录名同字：`git tag -a R2026M07 -m "<一句话>"`，再 `git push origin --tags`。
+3. 建 GitHub Release，用该 tag 作标题，附件上传 `dist/<数字版本>/` 里的各平台压缩包、`SHA256SUMS`、`release.json`。
+4. 案例进 `releases/<版本>/`，只放文本、数据与 PDF/SVG；渲染中间件与位图不入库。每个算例目录补一份 `README.md`。
+5. `CHANGELOG.md` 顶部补该版一节，写明改动与清单日期。
+6. 版本索引表加一行，可执行文件列写该版的 Release 链接。
+7. 不重算仓库根 `SHA256SUMS`：它覆盖的历史存档已冻结；新版本摘要随 Release 附件。
 
 ## 文档
 
